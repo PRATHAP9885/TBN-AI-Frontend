@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Bath, BedDouble, MapPin, Maximize, ShieldCheck } from "lucide-react";
 import type { Property } from "@/lib/types";
 import { formatArea, formatInrShort, VERIFICATION_META } from "@/lib/format";
@@ -19,6 +20,7 @@ export function PropertyCard({
   className?: string;
 }) {
   const {
+    id,
     title,
     locality,
     city,
@@ -39,7 +41,7 @@ export function PropertyCard({
   return (
     <article
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-card transition-all duration-300 hover:border-accent/30 hover:shadow-pop focus-within:border-accent/40",
+        "group relative flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-card transition-all duration-300 hover:border-accent/30 hover:shadow-pop focus-within:border-accent/40",
         className,
       )}
     >
@@ -70,7 +72,7 @@ export function PropertyCard({
             {intent === "buy" ? "For Sale" : "For Rent"}
           </span>
         </div>
-        <div className="absolute right-3 top-3">
+        <div className="absolute right-3 top-3 z-20">
           <SaveButton label={`${title} in ${locality}`} />
         </div>
         {/* Resting state: the compact verification badge. Fades out as the
@@ -120,7 +122,16 @@ export function PropertyCard({
           ) : null}
         </div>
 
-        <h3 className="mt-1.5 text-base font-medium text-foreground">{title}</h3>
+        <h3 className="mt-1.5 text-base font-medium text-foreground">
+          {/* Stretched link — the whole card is clickable, but the Save button
+              (z-20) stays independently interactive above this overlay. */}
+          <Link
+            href={`/property/${id}`}
+            className="rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline"
+          >
+            {title}
+          </Link>
+        </h3>
 
         <p className="mt-1 inline-flex items-center gap-1 text-small text-muted-foreground">
           <MapPin className="size-3.5 shrink-0 text-accent" aria-hidden />
