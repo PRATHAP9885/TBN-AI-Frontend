@@ -107,6 +107,7 @@ export default async function PropertyPage({
             </div>
             <div className="absolute right-4 top-4">
               <SaveButton
+                propertyId={property.id}
                 label={`${property.title} in ${property.locality}`}
               />
             </div>

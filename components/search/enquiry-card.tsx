@@ -60,7 +60,10 @@ export function EnquiryCard({ property }: { property: Property }) {
             Request a viewing
           </Button>
           <div className="flex items-center gap-2">
-            <SaveButton label={`${property.title} in ${property.locality}`} />
+            <SaveButton
+              propertyId={property.id}
+              label={`${property.title} in ${property.locality}`}
+            />
             <span className="text-small text-muted-foreground">
               Save to compare with family later
             </span>

@@ -73,7 +73,7 @@ export function PropertyCard({
           </span>
         </div>
         <div className="absolute right-3 top-3 z-20">
-          <SaveButton label={`${title} in ${locality}`} />
+          <SaveButton propertyId={id} label={`${title} in ${locality}`} />
         </div>
         {/* Resting state: the compact verification badge. Fades out as the
             evidence panel takes over on hover/focus. */}

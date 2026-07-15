@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { Heart, Menu } from "lucide-react";
 import { Logo } from "@/components/patterns/logo";
+import { useSaved } from "@/lib/saved-store";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -36,6 +37,29 @@ export function SiteHeader({
 }) {
   const [scrolled, setScrolled] = useState(false);
   const solid = variant === "solid" || scrolled;
+  const { count, hydrated } = useSaved();
+
+  const savedLink = (
+    <Link
+      href="/saved"
+      aria-label={
+        hydrated && count > 0 ? `Saved homes, ${count}` : "Saved homes"
+      }
+      className={cn(
+        "relative grid size-9 place-items-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        solid
+          ? "text-foreground hover:bg-secondary"
+          : "text-primary-foreground hover:bg-white/10",
+      )}
+    >
+      <Heart className="size-5" aria-hidden />
+      {hydrated && count > 0 && (
+        <span className="absolute -right-0.5 -top-0.5 grid min-w-[1rem] place-items-center rounded-full bg-accent px-1 text-[0.625rem] font-semibold leading-4 text-accent-foreground">
+          {count}
+        </span>
+      )}
+    </Link>
+  );
 
   useEffect(() => {
     if (variant === "solid") return;
@@ -82,6 +106,7 @@ export function SiteHeader({
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          {savedLink}
           <Button
             variant="ghost"
             size="sm"
@@ -102,7 +127,8 @@ export function SiteHeader({
         </div>
 
         {/* Mobile nav */}
-        <div className="lg:hidden">
+        <div className="flex items-center gap-1 lg:hidden">
+          {savedLink}
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" aria-label="Open menu">
