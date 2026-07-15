@@ -19,7 +19,7 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
         { label: "List your property", href: "/sell/new" },
         { label: "Your listings", href: "/sell" },
         { label: "How verification works", href: "/#trust" },
-        { label: "Become a verified agent", href: "/#transact" },
+        { label: "Agent workspace", href: "/agent" },
       ],
     },
     {

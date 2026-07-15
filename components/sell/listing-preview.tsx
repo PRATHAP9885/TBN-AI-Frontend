@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { Bath, BedDouble, Building, Clock3, MapPin, Maximize } from "lucide-react";
 import { getListing } from "@/lib/listings-store";
-import { formatArea } from "@/lib/format";
+import { formatArea, VERIFICATION_META } from "@/lib/format";
 import { EnquiryCard } from "@/components/search/enquiry-card";
+import { VerificationBadge } from "@/components/patterns/verification-badge";
 import { Button } from "@/components/ui/button";
 
 export function ListingPreview({ id }: { id: string }) {
@@ -71,10 +72,14 @@ export function ListingPreview({ id }: { id: string }) {
           </span>
         </div>
         <div className="absolute bottom-4 left-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-card/90 px-2.5 py-1 text-caption font-medium text-muted-foreground backdrop-blur">
-            <Clock3 className="size-3.5 text-accent" aria-hidden />
-            In verification queue
-          </span>
+          {listing.verification ? (
+            <VerificationBadge level={listing.verification} />
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-card/90 px-2.5 py-1 text-caption font-medium text-muted-foreground backdrop-blur">
+              <Clock3 className="size-3.5 text-accent" aria-hidden />
+              In verification queue
+            </span>
+          )}
         </div>
       </div>
 
@@ -119,14 +124,27 @@ export function ListingPreview({ id }: { id: string }) {
             </section>
           )}
 
-          <div className="mt-8 flex items-start gap-2 rounded-xl border bg-secondary/40 p-4 text-small text-muted-foreground">
-            <Clock3 className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-            <span>
-              This is a freshly listed home awaiting TBN verification. We show it
-              honestly as unverified until our team confirms it — trust is
-              earned, never assumed.
-            </span>
-          </div>
+          {listing.verification ? (
+            <div className="mt-8 flex items-start gap-2 rounded-xl border border-success/25 bg-success-subtle/50 p-4 text-small text-muted-foreground">
+              <Clock3 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
+              <span>
+                A TBN agent has verified this home:{" "}
+                <span className="font-medium text-foreground">
+                  {VERIFICATION_META[listing.verification].label}
+                </span>{" "}
+                — {VERIFICATION_META[listing.verification].meaning}
+              </span>
+            </div>
+          ) : (
+            <div className="mt-8 flex items-start gap-2 rounded-xl border bg-secondary/40 p-4 text-small text-muted-foreground">
+              <Clock3 className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+              <span>
+                This is a freshly listed home awaiting TBN verification. We show
+                it honestly as unverified until our team confirms it — trust is
+                earned, never assumed.
+              </span>
+            </div>
+          )}
         </div>
 
         <aside className="lg:relative">

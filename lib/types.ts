@@ -71,6 +71,8 @@ export interface Listing {
   description: string;
   /** Downscaled data-URL photos the seller uploaded. */
   photos: string[];
+  /** Set by an agent in the verification queue once checked. */
+  verification?: VerificationLevel;
   createdAt: number;
   updatedAt: number;
 }
