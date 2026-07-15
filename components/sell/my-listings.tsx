@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   BarChart3,
+  ExternalLink,
   Inbox,
   Pencil,
   Plus,
@@ -156,6 +157,12 @@ function ListingRow({ listing }: { listing: Listing }) {
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         {published && (
           <>
+            <Button asChild variant="ghost" size="sm">
+              <Link href={`/listing/${listing.id}`}>
+                <ExternalLink className="size-4" />
+                View
+              </Link>
+            </Button>
             <Button asChild variant="ghost" size="sm">
               <Link href={`/sell/${listing.id}/analytics`}>
                 <BarChart3 className="size-4" />

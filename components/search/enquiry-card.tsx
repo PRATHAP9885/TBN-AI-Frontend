@@ -2,25 +2,54 @@
 
 import { useState } from "react";
 import { CalendarCheck, Check, Lock, ShieldCheck } from "lucide-react";
-import type { Property } from "@/lib/types";
+import type { Intent } from "@/lib/types";
 import { formatInrShort } from "@/lib/format";
+import { addEnquiry } from "@/lib/enquiries-store";
 import { SaveButton } from "@/components/patterns/save-button";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+/** The minimal shape the enquiry card needs — satisfied by both a sample
+ *  Property and a seller Listing. */
+export interface EnquiryTarget {
+  id: string;
+  title: string;
+  locality: string;
+  intent: Intent;
+  priceInr: number | null;
+  priceVerified?: boolean;
+}
+
+const inputClass =
+  "w-full rounded-lg border bg-card px-3 py-2 text-small text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40";
 
 /**
- * The action surface on a listing. Trust-first: no number is captured up front,
- * nothing is auctioned to brokers, and the user is told plainly that they stay
- * in control. Interest is expressed on their terms (Bible §14, §30).
+ * The action surface on a listing. Trust-first: no number captured up front,
+ * nothing auctioned to brokers, the user stays in control (Bible §14, §30).
+ * A real enquiry is recorded on-device so it reaches the seller's inbox.
  */
-export function EnquiryCard({ property }: { property: Property }) {
+export function EnquiryCard({ property }: { property: EnquiryTarget }) {
   const [requested, setRequested] = useState(false);
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    addEnquiry({
+      propertyId: property.id,
+      propertyTitle: property.title,
+      name: name.trim(),
+      message: message.trim(),
+    });
+    setRequested(true);
+  }
 
   return (
     <div className="rounded-2xl border bg-card p-6 shadow-card">
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-display text-h2 font-semibold text-foreground">
-          {formatInrShort(property.priceInr)}
-          {property.intent === "rent" ? (
+          {property.priceInr ? formatInrShort(property.priceInr) : "Price —"}
+          {property.intent === "rent" && property.priceInr ? (
             <span className="text-base font-normal text-muted-foreground">
               {" "}
               /mo
@@ -50,12 +79,24 @@ export function EnquiryCard({ property }: { property: Property }) {
           </p>
         </div>
       ) : (
-        <div className="mt-6 flex flex-col gap-3">
-          <Button
-            size="lg"
-            className="w-full"
-            onClick={() => setRequested(true)}
-          >
+        <form onSubmit={submit} className="mt-6 flex flex-col gap-3">
+          <input
+            aria-label="Your name (optional)"
+            className={inputClass}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name (optional)"
+            autoComplete="name"
+          />
+          <textarea
+            aria-label="Message (optional)"
+            className={cn(inputClass, "min-h-16 resize-y")}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Anything you'd like to ask? (optional)"
+            maxLength={400}
+          />
+          <Button size="lg" type="submit" className="w-full">
             <CalendarCheck className="size-4" aria-hidden />
             Request a viewing
           </Button>
@@ -68,14 +109,12 @@ export function EnquiryCard({ property }: { property: Property }) {
               Save to compare with family later
             </span>
           </div>
-        </div>
+        </form>
       )}
 
       <div className="mt-6 flex items-start gap-2 border-t pt-4 text-small text-muted-foreground">
         <Lock className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-        <span>
-          We never sell your number to brokers. No spam calls — ever.
-        </span>
+        <span>We never sell your number to brokers. No spam calls — ever.</span>
       </div>
     </div>
   );
