@@ -25,8 +25,12 @@ import { RecentlyViewed } from "@/components/recently-viewed/recently-viewed";
 import { TrustPanel } from "@/components/patterns/trust-panel";
 import { VerificationTimeline } from "@/components/patterns/verification-timeline";
 import { InvestmentInsights } from "@/components/patterns/investment-insights";
+import { AdvisorPanel } from "@/components/patterns/advisor-panel";
+import { LocalityGuide } from "@/components/patterns/locality-guide";
 import { getVerificationRepository } from "@/lib/verification/repository";
 import { computeTrustScore } from "@/lib/verification/trust-engine";
+import { investmentInsights } from "@/lib/insights";
+import { getLocalityGuide } from "@/content/dev/localities";
 
 export function generateStaticParams() {
   return ALL_PROPERTIES.map((p) => ({ id: p.id }));
@@ -59,6 +63,8 @@ export default async function PropertyPage({
   // production, no change here either way.
   const record = await getVerificationRepository().getRecord(property.id);
   const trust = record ? computeTrustScore(record) : null;
+  const insight = investmentInsights(property);
+  const locality = getLocalityGuide(property.city);
 
   const meta = VERIFICATION_META[property.verification];
   const facts = [
@@ -192,6 +198,18 @@ export default async function PropertyPage({
 
             {/* Investment insight — computed from real comparable listings */}
             <InvestmentInsights property={property} />
+
+            {/* AI advisor — deterministic guidance from real data + your prefs */}
+            <AdvisorPanel
+              property={property}
+              record={record}
+              insight={insight}
+            />
+
+            {/* AI locality guide — area context (dev-seeded) */}
+            {locality && (
+              <LocalityGuide data={locality} locality={property.locality} />
+            )}
 
             {/* About — composed only from real, structured facts */}
             <section className="mt-10">
