@@ -25,10 +25,10 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
     {
       heading: "Company",
       links: [
-        { label: "Why The Bharat Nivas", href: "#why" },
-        { label: "Our AI trust contract", href: "#ai-features" },
+        { label: "Why The Bharat Nivas", href: "/#why" },
+        { label: "Profile & preferences", href: "/profile" },
+        { label: "Property alerts", href: "/alerts" },
         { label: "Careers", href: "#" },
-        { label: "For investors", href: "#" },
       ],
     },
     {

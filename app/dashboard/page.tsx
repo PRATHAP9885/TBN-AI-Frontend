@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/sections/site-header";
 import { SiteFooter } from "@/components/sections/site-footer";
 import { DashboardContent } from "@/components/dashboard/dashboard-content";
+import { DashboardHeading } from "@/components/dashboard/dashboard-heading";
 
 export const metadata: Metadata = {
   title: "Your dashboard",
@@ -19,9 +20,7 @@ export default function DashboardPage() {
             <span className="h-px w-6 bg-accent" aria-hidden />
             Your space
           </p>
-          <h1 className="mt-3 font-display text-h1 font-semibold text-foreground">
-            Welcome back
-          </h1>
+          <DashboardHeading />
           <p className="mt-3 max-w-2xl text-lead text-muted-foreground">
             Everything you&rsquo;re tracking, in one private place — no login
             needed, nothing shared with brokers.
