@@ -1,15 +1,21 @@
-import { Check, Info, Minus, ShieldCheck } from "lucide-react";
-import type { Property } from "@/lib/types";
-import { trustScore } from "@/lib/trust";
+import { Check, Minus, ShieldCheck } from "lucide-react";
+import type { TrustScore } from "@/lib/trust";
+import type { VerificationSource } from "@/lib/verification/types";
+import { DevDataBadge } from "./dev-data-badge";
 import { cn } from "@/lib/utils";
 
 /**
- * The Trust Profile for a listing: a transparent trust score plus the exact
- * factors behind it. Every number is derived from real verification attributes
- * and the breakdown is shown — trust you can audit, not a black box.
+ * The Trust Profile: a transparent trust score plus the exact factors behind
+ * it. Takes a pre-computed score (from the trust engine over a verification
+ * record) so it's decoupled from the data source — seeded or live, same panel.
  */
-export function TrustPanel({ property }: { property: Property }) {
-  const { score, band, factors } = trustScore(property);
+export function TrustPanel({
+  score: { score, band, factors },
+  source,
+}: {
+  score: TrustScore;
+  source?: VerificationSource;
+}) {
   const circumference = 2 * Math.PI * 42;
   const dash = (score / 100) * circumference;
 
@@ -19,7 +25,6 @@ export function TrustPanel({ property }: { property: Property }) {
       className="mt-10 overflow-hidden rounded-2xl border bg-card shadow-card"
     >
       <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
-        {/* Score ring */}
         <div className="relative grid size-28 shrink-0 place-items-center">
           <svg viewBox="0 0 100 100" className="size-28 -rotate-90">
             <circle
@@ -63,6 +68,7 @@ export function TrustPanel({ property }: { property: Property }) {
             Calculated only from what we&rsquo;ve actually verified. Here&rsquo;s
             exactly how it&rsquo;s made up — nothing hidden.
           </p>
+          {source === "dev-seed" && <DevDataBadge className="mt-3" />}
         </div>
       </div>
 
@@ -81,7 +87,11 @@ export function TrustPanel({ property }: { property: Property }) {
               )}
               aria-hidden
             >
-              {f.met ? <Check className="size-3.5" /> : <Minus className="size-3.5" />}
+              {f.met ? (
+                <Check className="size-3.5" />
+              ) : (
+                <Minus className="size-3.5" />
+              )}
             </span>
             <span className="min-w-0 flex-1">
               <span className="font-medium text-foreground">{f.label}</span>
@@ -94,14 +104,6 @@ export function TrustPanel({ property }: { property: Property }) {
           </li>
         ))}
       </ul>
-
-      <div className="flex items-start gap-2 border-t bg-secondary/40 px-6 py-4 text-caption text-muted-foreground">
-        <Info className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
-        <span>
-          Timestamped verification history and RERA registration numbers appear
-          here once tied to live records — we never show invented details.
-        </span>
-      </div>
     </section>
   );
 }

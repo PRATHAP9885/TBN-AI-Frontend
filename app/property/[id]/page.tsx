@@ -23,7 +23,10 @@ import { EnquiryCard } from "@/components/search/enquiry-card";
 import { TrackView } from "@/components/recently-viewed/track-view";
 import { RecentlyViewed } from "@/components/recently-viewed/recently-viewed";
 import { TrustPanel } from "@/components/patterns/trust-panel";
+import { VerificationTimeline } from "@/components/patterns/verification-timeline";
 import { InvestmentInsights } from "@/components/patterns/investment-insights";
+import { getVerificationRepository } from "@/lib/verification/repository";
+import { computeTrustScore } from "@/lib/verification/trust-engine";
 
 export function generateStaticParams() {
   return ALL_PROPERTIES.map((p) => ({ id: p.id }));
@@ -51,6 +54,11 @@ export default async function PropertyPage({
   const { id } = await params;
   const property = ALL_PROPERTIES.find((p) => p.id === id);
   if (!property) notFound();
+
+  // Verification data comes through the repository seam — seeded today, live in
+  // production, no change here either way.
+  const record = await getVerificationRepository().getRecord(property.id);
+  const trust = record ? computeTrustScore(record) : null;
 
   const meta = VERIFICATION_META[property.verification];
   const facts = [
@@ -174,8 +182,13 @@ export default async function PropertyPage({
               </div>
             </section>
 
-            {/* Trust Profile — transparent, derived-from-real trust score */}
-            <TrustPanel property={property} />
+            {/* Trust Profile — score from the verification record via engine */}
+            {trust && record && (
+              <TrustPanel score={trust} source={record.source} />
+            )}
+
+            {/* Verification evidence, RERA, owner, and full history/timeline */}
+            {record && <VerificationTimeline record={record} />}
 
             {/* Investment insight — computed from real comparable listings */}
             <InvestmentInsights property={property} />
