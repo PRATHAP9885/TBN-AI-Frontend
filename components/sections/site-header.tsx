@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Heart, Menu } from "lucide-react";
 import { Logo } from "@/components/patterns/logo";
 import { useSaved } from "@/lib/saved-store";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -106,6 +107,7 @@ export function SiteHeader({
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <NotificationBell solid={solid} />
           {savedLink}
           <Button
             variant="ghost"
@@ -128,6 +130,7 @@ export function SiteHeader({
 
         {/* Mobile nav */}
         <div className="flex items-center gap-1 lg:hidden">
+          <NotificationBell solid={solid} />
           {savedLink}
           <Sheet>
             <SheetTrigger asChild>
