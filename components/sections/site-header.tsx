@@ -6,6 +6,7 @@ import { Heart, Menu } from "lucide-react";
 import { Logo } from "@/components/patterns/logo";
 import { useSaved } from "@/lib/saved-store";
 import { NotificationBell } from "@/components/notifications/notification-bell";
+import { HeaderAuth, MobileAuth } from "@/components/auth/header-auth";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -109,16 +110,7 @@ export function SiteHeader({
         <div className="hidden items-center gap-2 lg:flex">
           <NotificationBell solid={solid} />
           {savedLink}
-          <Button
-            variant="ghost"
-            size="sm"
-            className={cn(
-              !solid &&
-                "text-primary-foreground/90 hover:bg-white/10 hover:text-primary-foreground",
-            )}
-          >
-            Sign in
-          </Button>
+          <HeaderAuth solid={solid} />
           <Button
             size="sm"
             asChild
@@ -157,9 +149,7 @@ export function SiteHeader({
                 ))}
               </nav>
               <div className="mt-auto flex flex-col gap-2 p-4">
-                <Button variant="outline" className="w-full">
-                  Sign in
-                </Button>
+                <MobileAuth />
                 <SheetClose asChild>
                   <Button className="w-full" asChild>
                     <Link href="/sell/new">List your property</Link>
