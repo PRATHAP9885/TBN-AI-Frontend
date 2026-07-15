@@ -6,10 +6,12 @@ import type { Intent, VerificationLevel } from "@/lib/types";
 import { VERIFICATION_META } from "@/lib/format";
 import {
   CITIES,
+  filtersToQuery,
   hasActiveFilters,
   type SearchFilters,
   type SortKey,
 } from "@/lib/search";
+import { AlertToggle } from "./alert-toggle";
 import { cn } from "@/lib/utils";
 
 const MAX_PRICE_OPTIONS: { value: number; label: string }[] = [
@@ -53,16 +55,7 @@ export function FilterBar({
   const router = useRouter();
 
   function hrefWith(patch: Partial<SearchFilters>): string {
-    const f = { ...filters, ...patch };
-    const p = new URLSearchParams();
-    if (f.q) p.set("q", f.q);
-    if (f.intent) p.set("intent", f.intent);
-    if (f.city) p.set("city", f.city);
-    if (f.beds) p.set("beds", String(f.beds));
-    if (f.maxPriceInr) p.set("maxPrice", String(f.maxPriceInr));
-    if (f.verified.length) p.set("verified", f.verified.join(","));
-    if (f.sort && f.sort !== "relevance") p.set("sort", f.sort);
-    return `/search?${p.toString()}`;
+    return `/search?${filtersToQuery({ ...filters, ...patch })}`;
   }
 
   function go(patch: Partial<SearchFilters>) {
@@ -202,16 +195,19 @@ export function FilterBar({
           verified {total === 1 ? "home" : "homes"}
           {filters.city ? ` in ${filters.city}` : ""}
         </p>
-        {hasActiveFilters(filters) && (
-          <button
-            type="button"
-            onClick={() => router.push("/search")}
-            className="inline-flex cursor-pointer items-center gap-1 text-small font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <X className="size-3.5" aria-hidden />
-            Clear filters
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          <AlertToggle filters={filters} />
+          {hasActiveFilters(filters) && (
+            <button
+              type="button"
+              onClick={() => router.push("/search")}
+              className="inline-flex cursor-pointer items-center gap-1 text-small font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <X className="size-3.5" aria-hidden />
+              Clear filters
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

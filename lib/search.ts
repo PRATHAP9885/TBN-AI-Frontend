@@ -1,5 +1,5 @@
 import type { Intent, Property, VerificationLevel } from "./types";
-import { formatInrShort } from "./format";
+import { formatInrShort, VERIFICATION_META } from "./format";
 import { ALL_PROPERTIES } from "@/content/properties";
 
 export type SortKey = "relevance" | "price-asc" | "price-desc";
@@ -118,4 +118,48 @@ export function hasActiveFilters(f: SearchFilters): boolean {
   return Boolean(
     f.intent || f.city || f.beds || f.maxPriceInr || f.verified.length,
   );
+}
+
+/** Serialise filters to a `/search` querystring (no leading "?"). */
+export function filtersToQuery(f: SearchFilters): string {
+  const p = new URLSearchParams();
+  if (f.q) p.set("q", f.q);
+  if (f.intent) p.set("intent", f.intent);
+  if (f.city) p.set("city", f.city);
+  if (f.beds) p.set("beds", String(f.beds));
+  if (f.maxPriceInr) p.set("maxPrice", String(f.maxPriceInr));
+  if (f.verified.length) p.set("verified", f.verified.join(","));
+  if (f.sort && f.sort !== "relevance") p.set("sort", f.sort);
+  return p.toString();
+}
+
+/** Parse a `/search` querystring back into explicit filters (no NL parsing). */
+export function queryToFilters(query: string): SearchFilters {
+  const p = new URLSearchParams(query);
+  return {
+    q: p.get("q") ?? "",
+    intent: (p.get("intent") as Intent) || null,
+    city: p.get("city") || null,
+    beds: p.get("beds") ? Number(p.get("beds")) : null,
+    maxPriceInr: p.get("maxPrice") ? Number(p.get("maxPrice")) : null,
+    verified: (p.get("verified") ?? "")
+      .split(",")
+      .filter(Boolean) as VerificationLevel[],
+    sort: (p.get("sort") as SortKey) ?? "relevance",
+  };
+}
+
+/** A human-readable summary of a search, e.g. "Rent · Pune · 3+ BHK". */
+export function filtersToLabel(f: SearchFilters): string {
+  const parts: string[] = [
+    f.intent === "rent" ? "Rent" : f.intent === "buy" ? "Buy" : "All homes",
+  ];
+  if (f.city) parts.push(f.city);
+  if (f.beds) parts.push(`${f.beds}+ BHK`);
+  if (f.maxPriceInr) parts.push(`under ${formatInrShort(f.maxPriceInr)}`);
+  if (f.verified.length) {
+    parts.push(f.verified.map((v) => VERIFICATION_META[v].label).join(", "));
+  }
+  if (!hasActiveFilters(f) && f.q) parts.push(`“${f.q}”`);
+  return parts.join(" · ");
 }
