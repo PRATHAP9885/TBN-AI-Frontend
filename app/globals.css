@@ -1,26 +1,281 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Dark mode is class-driven (`.dark` on <html>), not OS-forced, so the brand
+   controls when it appears. Homepage ships light-first; dark is provisional. */
+@custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ------------------------------------------------------------------ */
+/*  Keyframes                                                          */
+/* ------------------------------------------------------------------ */
+@keyframes tbn-shimmer {
+  100% {
+    transform: translateX(100%);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes tbn-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Runtime tokens (:root)                                             */
+/*  These are the values that dark mode overrides at runtime.          */
+/* ------------------------------------------------------------------ */
+:root {
+  /* Brand raw palette — the founder-approved five, plus surface white */
+  --navy: #0b1f3a; /* Primary — trust, establishment */
+  --gold: #c8a45d; /* Accent — premium, used sparingly */
+  --warm-white: #fafaf8; /* Background — human warmth, not stark */
+  --near-black: #111827; /* Text */
+  --light-gray: #e5e7eb; /* Border */
+  --surface-white: #ffffff; /* Cards sit brighter than the canvas */
+
+  /* Semantic tokens (shadcn/ui contract) */
+  --background: var(--warm-white);
+  --foreground: var(--near-black);
+  --card: var(--surface-white);
+  --card-foreground: var(--near-black);
+  --popover: var(--surface-white);
+  --popover-foreground: var(--near-black);
+  --primary: var(--navy);
+  --primary-foreground: #fafaf8;
+  --secondary: #eef1f5;
+  --secondary-foreground: var(--navy);
+  --muted: #f1f0ec;
+  --muted-foreground: #4b5563; /* AA: 7.3:1 on background */
+  --accent: var(--gold);
+  --accent-foreground: #1b140a; /* AA: 7.6:1 on gold */
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: var(--light-gray);
+  --input: var(--light-gray);
+  --ring: var(--navy); /* Navy ring, not gold: gold fails 3:1 on white */
+
+  /* Trust / verification system — green ONLY ever means "verified/safe" */
+  --success: #1e8e5a; /* icons, dots, borders */
+  --success-foreground: #ffffff;
+  --success-subtle: #e7f4ec; /* soft badge background */
+  --success-strong: #12603d; /* AA text on light: 6.8:1 */
+
+  /* Data-viz palette (Insights section, later) */
+  --chart-1: #0b1f3a;
+  --chart-2: #c8a45d;
+  --chart-3: #1e8e5a;
+  --chart-4: #64748b;
+  --chart-5: #b4653a;
+
+  /* Radius scale base */
+  --radius: 0.75rem;
+
+  /* Layout rhythm — referenced by @utility below */
+  --page-gutter: clamp(1.25rem, 5vw, 2.5rem);
+  --section-space: clamp(4rem, 3rem + 4.5vw, 6.5rem);
+
+  /* Motion durations & easing (shared by CSS + Framer Motion) */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Provisional dark theme — structurally complete so nothing breaks if
+   toggled, but not the shipping surface. Tune before any dark launch. */
+.dark {
+  --background: #0a1626;
+  --foreground: #edebe6;
+  --card: #101f34;
+  --card-foreground: #edebe6;
+  --popover: #101f34;
+  --popover-foreground: #edebe6;
+  --primary: #3e6db0; /* lightened navy so actions read on dark */
+  --primary-foreground: #07111c;
+  --secondary: #182a42;
+  --secondary-foreground: #edebe6;
+  --muted: #152337;
+  --muted-foreground: #9ba7b6;
+  --accent: #c8a45d;
+  --accent-foreground: #1b140a;
+  --destructive: #e5624d;
+  --destructive-foreground: #120404;
+  --border: #22384f;
+  --input: #22384f;
+  --ring: #6d97d6;
+  --success: #37b27a;
+  --success-foreground: #052015;
+  --success-subtle: #122a20;
+  --success-strong: #8fe0b7;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Color theme (inline: utilities reference the runtime vars above,   */
+/*  so a `.dark` override re-cascades without recompiling utilities).  */
+/* ------------------------------------------------------------------ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-strong: var(--success-strong);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Non-color theme (emitted vars + utilities)                         */
+/* ------------------------------------------------------------------ */
+@theme {
+  /* Font families — bound to next/font CSS variables in layout.tsx */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, Cambria,
+    "Times New Roman", serif;
+
+  /* Fluid type scale — clamps, no per-breakpoint overrides */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--letter-spacing: 0.02em;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.65;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.6;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h2: clamp(1.5rem, 1.2rem + 1.3vw, 2.25rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.014em;
+  --text-h1: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.018em;
+  --text-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.022em;
+  --text-display--font-weight: 600;
+
+  /* Radius scale (derived from --radius) */
+  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-md: calc(var(--radius) - 0.125rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+  --radius-2xl: calc(var(--radius) + 0.75rem);
+
+  /* Elevation — only two, navy-tinted for cohesion. Restraint = premium. */
+  --shadow-card: 0 1px 2px rgba(11, 31, 58, 0.04),
+    0 6px 20px rgba(11, 31, 58, 0.06);
+  --shadow-pop: 0 12px 34px rgba(11, 31, 58, 0.14);
+
+  /* Easing utilities */
+  --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Named animations */
+  --animate-shimmer: tbn-shimmer 1.6s ease-in-out infinite;
+  --animate-fade-up: tbn-fade-up var(--duration-slow) var(--ease-out-quart) both;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Layout utilities                                                   */
+/* ------------------------------------------------------------------ */
+@utility tbn-container {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 80rem; /* 1280px — capped measure, don't fill for its own sake */
+  padding-inline: var(--page-gutter);
+}
+
+@utility tbn-section {
+  padding-block: var(--section-space);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Base layer                                                         */
+/* ------------------------------------------------------------------ */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Premium typographic defaults — progressive enhancement */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Accessible focus: strong, never removed. Keyboard users only. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 18%, transparent);
+    color: var(--foreground);
+  }
+
+  /* Global reduced-motion safety net (Framer Motion also honors this) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
