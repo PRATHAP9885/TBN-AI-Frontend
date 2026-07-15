@@ -20,6 +20,8 @@ import { SaveButton } from "@/components/patterns/save-button";
 import { PropertyCard } from "@/components/patterns/property-card";
 import { HoverLift } from "@/components/motion/hover-lift";
 import { EnquiryCard } from "@/components/search/enquiry-card";
+import { TrackView } from "@/components/recently-viewed/track-view";
+import { RecentlyViewed } from "@/components/recently-viewed/recently-viewed";
 
 export function generateStaticParams() {
   return ALL_PROPERTIES.map((p) => ({ id: p.id }));
@@ -66,6 +68,7 @@ export default async function PropertyPage({
 
   return (
     <>
+      <TrackView id={property.id} />
       <SiteHeader variant="solid" />
       <main id="main-content" className="flex-1">
         <div className="tbn-container py-6">
@@ -219,6 +222,11 @@ export default async function PropertyPage({
             </div>
           </section>
         )}
+
+        <RecentlyViewed
+          excludeId={property.id}
+          className="tbn-container py-14"
+        />
       </main>
       <SiteFooter />
     </>
