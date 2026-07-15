@@ -16,10 +16,10 @@ const COLUMNS: { heading: string; links: { label: string; href: string }[] }[] =
     {
       heading: "For owners & agents",
       links: [
-        { label: "List your property", href: "#transact" },
-        { label: "How verification works", href: "#trust" },
-        { label: "Become a verified agent", href: "#transact" },
-        { label: "For builders", href: "#transact" },
+        { label: "List your property", href: "/sell/new" },
+        { label: "Your listings", href: "/sell" },
+        { label: "How verification works", href: "/#trust" },
+        { label: "Become a verified agent", href: "/#transact" },
       ],
     },
     {

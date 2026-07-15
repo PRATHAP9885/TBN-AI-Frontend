@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 const NAV_LINKS = [
   { label: "Buy", href: "/search?intent=buy" },
   { label: "Rent", href: "/search?intent=rent" },
-  { label: "Sell", href: "/#transact" },
+  { label: "Sell", href: "/sell" },
   { label: "Why TBN", href: "/#why" },
   { label: "Help", href: "/#faq" },
 ];
@@ -124,7 +124,7 @@ export function SiteHeader({
             asChild
             className={cn(!solid && "bg-white text-primary hover:bg-white/90")}
           >
-            <Link href="/#transact">List your property</Link>
+            <Link href="/sell/new">List your property</Link>
           </Button>
         </div>
 
@@ -162,7 +162,7 @@ export function SiteHeader({
                 </Button>
                 <SheetClose asChild>
                   <Button className="w-full" asChild>
-                    <Link href="/#transact">List your property</Link>
+                    <Link href="/sell/new">List your property</Link>
                   </Button>
                 </SheetClose>
               </div>

@@ -11,7 +11,7 @@ const PATHS = [
     title: "Buy a home you can trust",
     body: "Search verified homes with real prices. Take your time, save favourites, and bring your family along — no pressure, no spam.",
     cta: "Start searching",
-    href: "#search-hero",
+    href: "/search?intent=buy",
     featured: true,
   },
   {
@@ -20,7 +20,7 @@ const PATHS = [
     title: "Rent without the runaround",
     body: "Real listings from verified owners. See what's genuinely available and reach out on your terms — never handed to a dozen brokers.",
     cta: "Find rentals",
-    href: "#search-hero",
+    href: "/search?intent=rent",
     featured: false,
   },
   {
@@ -29,7 +29,7 @@ const PATHS = [
     title: "List and reach serious people",
     body: "Get in front of intent-led, verified buyers and renters — not time-wasters. Verification protects you as much as them.",
     cta: "List your property",
-    href: "#search-hero",
+    href: "/sell/new",
     featured: false,
   },
 ];
