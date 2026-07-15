@@ -8,6 +8,7 @@ import {
   CITIES,
   filtersToQuery,
   hasActiveFilters,
+  PROPERTY_TYPES,
   type SearchFilters,
   type SortKey,
 } from "@/lib/search";
@@ -104,6 +105,23 @@ export function FilterBar({
           {CITIES.map((c) => (
             <option key={c} value={c}>
               {c}
+            </option>
+          ))}
+        </select>
+
+        <label className="sr-only" htmlFor="filter-type">
+          Property type
+        </label>
+        <select
+          id="filter-type"
+          className={selectClass}
+          value={filters.propertyType ?? ""}
+          onChange={(e) => go({ propertyType: e.target.value || null })}
+        >
+          <option value="">Any type</option>
+          {PROPERTY_TYPES.map((t) => (
+            <option key={t} value={t}>
+              {t}
             </option>
           ))}
         </select>

@@ -41,6 +41,7 @@ export function AiSearchBar() {
     // the toggle's default. The toggle is the fallback when intent isn't typed.
     params.set("intent", parsed.intent ?? intent);
     if (parsed.city) params.set("city", parsed.city);
+    if (parsed.propertyType) params.set("type", parsed.propertyType);
     if (parsed.beds) params.set("beds", String(parsed.beds));
     if (parsed.maxPriceInr) params.set("maxPrice", String(parsed.maxPriceInr));
     router.push(`/search?${params.toString()}`);

@@ -8,6 +8,7 @@ export interface SearchFilters {
   q: string;
   intent: Intent | null;
   city: string | null;
+  propertyType: string | null;
   /** Minimum bedrooms. */
   beds: number | null;
   maxPriceInr: number | null;
@@ -17,9 +18,28 @@ export interface SearchFilters {
 }
 
 export interface UnderstoodToken {
-  kind: "intent" | "city" | "beds" | "budget";
+  kind: "intent" | "city" | "type" | "beds" | "budget";
   label: string;
 }
+
+/** Keyword → canonical property type, for natural-language recognition. */
+const TYPE_PATTERNS: [RegExp, string][] = [
+  [/\bvilla\b/, "Villa"],
+  [/\b(apartment|flat)\b/, "Apartment"],
+  [/\bpenthouse\b/, "Penthouse"],
+  [/\bbuilder[-\s]?floor\b/, "Builder Floor"],
+  [/\bindependent[-\s]?house\b/, "Independent House"],
+  [/\bplot\b/, "Plot"],
+];
+
+export const PROPERTY_TYPES = [
+  "Apartment",
+  "Villa",
+  "Builder Floor",
+  "Independent House",
+  "Penthouse",
+  "Plot",
+];
 
 /** Real cities present in the inventory — used to recognise them in a query. */
 export const CITIES: string[] = [
@@ -36,6 +56,7 @@ export const CITIES: string[] = [
 export function parseQuery(q: string): {
   intent: Intent | null;
   city: string | null;
+  propertyType: string | null;
   beds: number | null;
   maxPriceInr: number | null;
   understood: UnderstoodToken[];
@@ -57,6 +78,15 @@ export function parseQuery(q: string): {
     if (text.includes(c.toLowerCase())) {
       city = c;
       understood.push({ kind: "city", label: c });
+      break;
+    }
+  }
+
+  let propertyType: string | null = null;
+  for (const [pattern, label] of TYPE_PATTERNS) {
+    if (pattern.test(text)) {
+      propertyType = label;
+      understood.push({ kind: "type", label });
       break;
     }
   }
@@ -88,7 +118,7 @@ export function parseQuery(q: string): {
     }
   }
 
-  return { intent, city, beds, maxPriceInr, understood };
+  return { intent, city, propertyType, beds, maxPriceInr, understood };
 }
 
 export function filterProperties(
@@ -98,6 +128,7 @@ export function filterProperties(
   const filtered = properties.filter((p) => {
     if (f.intent && p.intent !== f.intent) return false;
     if (f.city && p.city !== f.city) return false;
+    if (f.propertyType && p.propertyType !== f.propertyType) return false;
     if (f.beds && p.bedrooms < f.beds) return false;
     if (f.maxPriceInr && p.priceInr > f.maxPriceInr) return false;
     if (f.verified.length && !f.verified.includes(p.verification)) return false;
@@ -126,6 +157,7 @@ export function filtersToQuery(f: SearchFilters): string {
   if (f.q) p.set("q", f.q);
   if (f.intent) p.set("intent", f.intent);
   if (f.city) p.set("city", f.city);
+  if (f.propertyType) p.set("type", f.propertyType);
   if (f.beds) p.set("beds", String(f.beds));
   if (f.maxPriceInr) p.set("maxPrice", String(f.maxPriceInr));
   if (f.verified.length) p.set("verified", f.verified.join(","));
@@ -140,6 +172,7 @@ export function queryToFilters(query: string): SearchFilters {
     q: p.get("q") ?? "",
     intent: (p.get("intent") as Intent) || null,
     city: p.get("city") || null,
+    propertyType: p.get("type") || null,
     beds: p.get("beds") ? Number(p.get("beds")) : null,
     maxPriceInr: p.get("maxPrice") ? Number(p.get("maxPrice")) : null,
     verified: (p.get("verified") ?? "")
@@ -155,6 +188,7 @@ export function filtersToLabel(f: SearchFilters): string {
     f.intent === "rent" ? "Rent" : f.intent === "buy" ? "Buy" : "All homes",
   ];
   if (f.city) parts.push(f.city);
+  if (f.propertyType) parts.push(f.propertyType);
   if (f.beds) parts.push(`${f.beds}+ BHK`);
   if (f.maxPriceInr) parts.push(`under ${formatInrShort(f.maxPriceInr)}`);
   if (f.verified.length) {

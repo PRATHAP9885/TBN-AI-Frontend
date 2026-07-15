@@ -30,6 +30,7 @@ export function SearchControls({
     if (query.trim()) params.set("q", query.trim());
     if (parsed.intent) params.set("intent", parsed.intent);
     if (parsed.city) params.set("city", parsed.city);
+    if (parsed.propertyType) params.set("type", parsed.propertyType);
     if (parsed.beds) params.set("beds", String(parsed.beds));
     if (parsed.maxPriceInr) params.set("maxPrice", String(parsed.maxPriceInr));
     router.push(`/search?${params.toString()}`);

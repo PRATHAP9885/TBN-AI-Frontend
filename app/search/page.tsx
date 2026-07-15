@@ -40,14 +40,15 @@ export default async function SearchPage({
   // is authoritative — so every filter stays independently adjustable and
   // clearable, and the query text can't silently re-add a removed filter.
   const hasExplicitFilter = Boolean(
-    sp.intent || sp.city || sp.beds || sp.maxPrice || sp.verified,
+    sp.intent || sp.city || sp.type || sp.beds || sp.maxPrice || sp.verified,
   );
   const seed = hasExplicitFilter
-    ? { intent: null, city: null, beds: null, maxPriceInr: null }
+    ? { intent: null, city: null, propertyType: null, beds: null, maxPriceInr: null }
     : parsed;
 
   const intent = ((first(sp.intent) as Intent) ?? seed.intent) || null;
   const city = (first(sp.city) ?? seed.city) || null;
+  const propertyType = (first(sp.type) ?? seed.propertyType) || null;
   const bedsRaw = first(sp.beds);
   const beds = bedsRaw ? Number(bedsRaw) : (seed.beds ?? null);
   const maxRaw = first(sp.maxPrice);
@@ -62,6 +63,7 @@ export default async function SearchPage({
     q,
     intent,
     city,
+    propertyType,
     beds: beds ?? null,
     maxPriceInr: maxPriceInr ?? null,
     verified,
