@@ -4,6 +4,8 @@ import { useMemo, useSyncExternalStore } from "react";
 
 const KEY = "tbn:enquiries";
 
+export type LeadStatus = "new" | "contacted" | "scheduled" | "closed";
+
 export interface Enquiry {
   id: string;
   /** The property/listing id the enquiry is about. */
@@ -11,6 +13,9 @@ export interface Enquiry {
   propertyTitle: string;
   name: string;
   message: string;
+  status: LeadStatus;
+  /** Scheduled visit time (ms), if any. */
+  visitAt?: number;
   createdAt: number;
 }
 
@@ -40,7 +45,9 @@ function ensureInit() {
 function parse(json: string): Enquiry[] {
   try {
     const value = JSON.parse(json);
-    return Array.isArray(value) ? value : [];
+    if (!Array.isArray(value)) return [];
+    // Normalise older records that predate the status field.
+    return value.map((e: Enquiry) => ({ ...e, status: e.status ?? "new" }));
   } catch {
     return [];
   }
@@ -61,16 +68,24 @@ function persist(next: Enquiry[]) {
 }
 
 export function addEnquiry(
-  input: Omit<Enquiry, "id" | "createdAt">,
+  input: Omit<Enquiry, "id" | "createdAt" | "status">,
 ): Enquiry {
   ensureInit();
   const enquiry: Enquiry = {
     ...input,
     id: `enq-${Date.now()}`,
+    status: "new",
     createdAt: Date.now(),
   };
   persist([enquiry, ...parse(snapshot)]);
   return enquiry;
+}
+
+export function updateEnquiry(id: string, patch: Partial<Enquiry>) {
+  ensureInit();
+  persist(
+    parse(snapshot).map((e) => (e.id === id ? { ...e, ...patch } : e)),
+  );
 }
 
 export function removeEnquiry(id: string) {

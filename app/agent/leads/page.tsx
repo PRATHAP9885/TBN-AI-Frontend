@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { SiteHeader } from "@/components/sections/site-header";
+import { SiteFooter } from "@/components/sections/site-footer";
+import { LeadsManager } from "@/components/agent/leads-manager";
+
+export const metadata: Metadata = {
+  title: "Lead management",
+};
+
+export default function LeadsPage() {
+  return (
+    <>
+      <SiteHeader variant="solid" />
+      <main id="main-content" className="flex-1">
+        <div className="tbn-container py-10">
+          <Link
+            href="/agent"
+            className="inline-flex items-center gap-1.5 rounded-md text-small font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            Agent dashboard
+          </Link>
+          <h1 className="mt-4 font-display text-h1 font-semibold text-foreground">
+            Lead management
+          </h1>
+          <p className="mt-3 max-w-2xl text-lead text-muted-foreground">
+            Real buyer enquiries — track status, schedule visits, and look after
+            each person on their terms.
+          </p>
+          <LeadsManager />
+        </div>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
