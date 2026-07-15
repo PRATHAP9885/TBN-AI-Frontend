@@ -22,6 +22,7 @@ import { HoverLift } from "@/components/motion/hover-lift";
 import { EnquiryCard } from "@/components/search/enquiry-card";
 import { TrackView } from "@/components/recently-viewed/track-view";
 import { RecentlyViewed } from "@/components/recently-viewed/recently-viewed";
+import { TrustPanel } from "@/components/patterns/trust-panel";
 
 export function generateStaticParams() {
   return ALL_PROPERTIES.map((p) => ({ id: p.id }));
@@ -171,6 +172,9 @@ export default async function PropertyPage({
                 <VerificationBadge level={property.verification} size="sm" />
               </div>
             </section>
+
+            {/* Trust Profile — transparent, derived-from-real trust score */}
+            <TrustPanel property={property} />
 
             {/* About — composed only from real, structured facts */}
             <section className="mt-10">
