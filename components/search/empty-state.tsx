@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RecommendedForYou } from "@/components/recommend/recommended-for-you";
 
 /**
  * Never a dead end (Bible §25). An empty result is framed honestly — we keep
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
  */
 export function EmptyState({ query }: { query: string }) {
   return (
+    <>
     <div className="mx-auto flex max-w-md flex-col items-center rounded-2xl border border-dashed bg-card/60 px-6 py-14 text-center">
       <span
         className="grid size-14 place-items-center rounded-2xl bg-secondary text-primary"
@@ -41,5 +43,7 @@ export function EmptyState({ query }: { query: string }) {
         </Button>
       </div>
     </div>
+    <RecommendedForYou className="mt-14" />
+    </>
   );
 }

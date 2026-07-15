@@ -11,6 +11,7 @@ import { PropertyCard } from "@/components/patterns/property-card";
 import { PropertyCardSkeleton } from "@/components/search/property-card-skeleton";
 import { HoverLift } from "@/components/motion/hover-lift";
 import { RecentlyViewed } from "@/components/recently-viewed/recently-viewed";
+import { RecommendedForYou } from "@/components/recommend/recommended-for-you";
 import { Button } from "@/components/ui/button";
 
 function byIds(ids: string[]): Property[] {
@@ -154,6 +155,9 @@ export function DashboardContent() {
           </p>
         )}
       </section>
+
+      {/* AI recommendations — real, explainable */}
+      <RecommendedForYou />
 
       {/* Recently viewed */}
       <RecentlyViewed heading="Pick up where you left off" />
